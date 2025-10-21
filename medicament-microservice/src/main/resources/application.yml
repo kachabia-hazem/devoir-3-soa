@@ -1,0 +1,37 @@
+server:
+  port: 8051
+
+spring:
+  application:
+    name: medicament
+
+  datasource:
+    url: 'jdbc:h2:mem:medicamentdb'     # ✅ Base de données en mémoire H2
+
+  h2:
+    console:
+      enabled: true                     # ✅ Active la console H2 sur /h2-console
+
+  jpa:
+    show-sql: true                      # ✅ Affiche les requêtes SQL dans la console
+    hibernate:
+      ddl-auto: update                  # ✅ Met à jour automatiquement la structure des tables
+
+  cloud:
+    config:
+      enabled: false                    # ✅ (Changement) Désactive la recherche d’un Config Server
+    discovery:
+      enabled: true
+  eureka:
+    client:
+      service-url:
+        defaultZone: 'http://localhost:8761/eureka/'
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: '*'                    # ✅ Expose tous les endpoints Actuator (pour supervision)
+    eureka:
+      instance:
+      prefer-ip-address: true
