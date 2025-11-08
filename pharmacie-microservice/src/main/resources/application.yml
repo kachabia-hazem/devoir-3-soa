@@ -1,0 +1,42 @@
+server:
+  port: 8050
+
+spring:
+  profiles:
+    active: "prod"
+  config:
+    import: "optional:configserver:http://localhost:9999/"
+  application:
+    name: pharmacie-microservice
+  datasource:
+    url: 'jdbc:h2:mem:depdb'
+  h2:
+    console:
+      enabled: true
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: update
+  cloud:
+    config:
+      enabled: false
+    discovery:
+      enabled: false
+  eureka:
+    client:
+      service-url:
+        defaultZone: 'http://localhost:8761/eureka/'
+
+# ✅ Ces propriétés doivent être à la racine
+build:
+  version: 1.0
+
+author:
+  name: "hazem kachabia [MEDICAMENT]"
+  email: "kachabiahazem@gmail.com"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: '*'
