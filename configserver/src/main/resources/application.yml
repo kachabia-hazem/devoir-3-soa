@@ -1,0 +1,31 @@
+server:
+  port: 9999
+
+spring:
+  application:
+    name: configserver
+
+  profiles:
+    active: git
+
+  cloud:
+    config:
+      server:
+        git:
+          uri: https://github.com/kachabia-hazem/config-repo
+          default-label: main
+          clone-on-start: true
+          timeout: 30  # délai pour cloner le repo git
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
+
+# Timeout pour éviter les erreurs de délai lors du démarrage ou de la connexion Git
+spring.mvc.async.request-timeout: 60000
+server.tomcat.connection-timeout: 60000

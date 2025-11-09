@@ -1,0 +1,56 @@
+server:
+  port: 8050
+
+spring:
+  profiles:
+    active: "prod"
+  config:
+    import: optional:configserver:${CONFIG_SERVICE_URL:http://localhost:9999}
+  application:
+    name: pharmacie-microservice
+  datasource:
+    url: 'jdbc:h2:mem:depdb'
+    h2:
+      console:
+        enabled: true
+
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: update
+
+  cloud:
+    config:
+      enabled: true
+      fail-fast: false
+    discovery:
+      enabled: true
+
+# ✅ ATTENTION : eureka doit être à la RACINE du fichier, PAS sous spring
+eureka:
+  client:
+    service-url:
+      defaultZone: ${DISCOVERY_SERVICE_URL:http://localhost:8761/eureka}
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true
+    hostname: pharmacie-ms
+    lease-renewal-interval-in-seconds: 10
+    lease-expiration-duration-in-seconds: 30
+
+build:
+  version: 1.0
+
+author:
+  name: "hazem kachabia [MEDICAMENT]"
+  email: "kachabiahazem@gmail.com"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: '*'
+  endpoint:
+    health:
+      show-details: always
