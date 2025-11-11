@@ -1,0 +1,70 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: gatewayserver
+  config:
+    import: optional:configserver:${CONFIG_SERVICE_URL:http://localhost:9999}
+  cloud:
+    config:
+      enabled: true
+      fail-fast: false
+    discovery:
+      enabled: true
+    # ❌ PAS de section gateway.routes ici (c'est dans le Bean)
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: '*'
+  endpoint:
+    health:
+      show-details: always
+    gateway:
+      enabled: true
+  health:
+    circuitbreakers:
+      enabled: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${DISCOVERY_SERVICE_URL:http://localhost:8761/eureka}
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true
+    hostname: gatewayserver
+    lease-renewal-interval-in-seconds: 10
+
+# ✅ Configuration Resilience4j Circuit Breaker (YAML)
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 1
+        permitted-number-of-calls-in-half-open-state: 2
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10000
+        minimum-number-of-calls: 1
+        automatic-transition-from-open-to-half-open-enabled: true
+        register-health-indicator: true
+    instances:
+      pharmacieCircuitBreaker:
+        base-config: default
+      medicamentCircuitBreaker:
+        base-config: default
+  timelimiter:
+    instances:
+      pharmacieCircuitBreaker:
+        timeout-duration: 3s
+      medicamentCircuitBreaker:
+        timeout-duration: 3s
+
+# ✅ Logs pour debug
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    io.github.resilience4j: DEBUG
